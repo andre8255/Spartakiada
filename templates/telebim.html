@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#111827">
+  <title>Telebim – Spartakiada Gmin</title>
+  <style>
+  :root{--gold:#d4af37;--silver:#c0c0c0;--bronze:#cd7f32}
+  *{box-sizing:border-box}
+  html,body{
+    width:100%;
+    height:100%;
+    margin:0;
+  }
+  body{
+    font-family:Arial,sans-serif;
+    background:#fff;
+    color:#111;
+    overflow:hidden;
+  }
+
+  .app{
+   width:100vw;
+   min-height:100vh;
+   min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    padding: 2px;
+  }
+
+  .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:8px 10px;
+    flex:0 0 auto;
+  }
+
+  .title h1{
+    margin:0;
+    font-size:26px;
+  }
+
+  .title .sub{
+    color:#666;
+    font-size:13px;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    font-size:13px;
+  }
+
+  button{
+    border:1px solid #ccc;
+    background:white;
+    border-radius:12px;
+    padding:8px 12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  .telebim-title-wrap{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:24px 0 20px 0;
+    margin-bottom:20px;
+    background:#fff;
+    flex:0 0 auto;
+  }
+
+  .telebim-title{
+    font-size:40px;
+    font-weight:900;
+    letter-spacing:1px;
+    text-align:center;
+    color:#111827;
+    line-height:1;
+    text-transform:uppercase;
+  }
+
+  .table-wrap{
+    flex:1 1 auto;
+    width:100%;
+    height:calc(100vh - 58px);
+    overflow:hidden;
+    margin-top:20px;
+  }
+
+  table{
+    border-collapse:collapse;
+    width:100%;
+    height:100%;
+    table-layout:fixed;
+  }
+
+  col.sidecol{width:165px}
+  col.teamcol{width:78px}
+
+  th,td{
+    border:2px solid #c9c9c9;
+    padding:6px 4px;
+    text-align:center;
+    vertical-align:middle;
+  }
+
+  .side{
+    background:#111827;
+    color:#fff;
+    font-weight:900;
+    text-align:left;
+  }
+
+  .event-side{
+    background:#f3f4f6;
+    color:#111;
+    text-align:left;
+    font-weight:800;
+    font-size:16px;
+  }
+
+ .team-col{
+  font-size:14px;
+  height:90px;
+  padding:0;
+  vertical-align:top;
+}
+
+.team-box{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  padding:6px 0px;
+}
+
+.team-name{
+  font-size:1px;
+  font-weight:900;
+  line-height:1.05;
+  white-space:normal;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+   text-transform:uppercase;
+}
+
+.team-place{
+  font-size:16px;
+  margin-top:0;
+}
+
+  .score-cell{
+    font-size:20px;
+    font-weight:800;
+  }
+
+  .sum-row td,
+  .place-row td{
+    font-size:22px;
+    font-weight:900;
+  }
+
+  .muted{opacity:.28}
+
+  .rank-1{background:var(--gold);color:#000}
+  .rank-2{background:var(--silver);color:#000}
+  .rank-3{background:var(--bronze);color:#fff}
+  .rank-other{background:#fff;color:#000}
+
+  body.full .top{
+    display:none;
+  }
+
+  body.full .app{
+    width:100vw;
+    height:100vh;
+    padding:0;
+  }
+
+  body.full .telebim-title-wrap{
+    margin-bottom:28px;
+  }
+
+  body.full .telebim-title{
+    font-size:46px;
+  }
+
+  body.full .table-wrap{
+    flex:1 1 auto;
+    width:100%;
+    overflow:hidden;
+  }
+
+  body.full table{
+    width:100%;
+    height:100%;
+  }
+
+  body.full col.sidecol{width:175px}
+  body.full col.teamcol{width:82px}
+
+  body.full th,
+  body.full td{
+    padding:7px 4px;
+  }
+
+  body.full .side{font-size:22px}
+  body.full .event-side{font-size:18px}
+  body.full .team-name{font-size:15px}
+  body.full .team-place{font-size:13px}
+  body.full .score-cell{font-size:22px}
+
+  body.full .sum-row td,
+  body.full .place-row td{
+    font-size:24px;
+  }
+
+  .fs-floating{
+    position:fixed;
+    right:5px;
+    top:5px;
+    z-index:10;
+    background:rgba(17,24,39,.92);
+    color:#fff;
+    border:none;
+    border-radius:14px;
+    padding:10px 14px;
+    font-weight:700;
+    box-shadow:0 4px 18px rgba(0,0,0,.2);
+  }
+
+  body:not(.full) .fs-floating{
+    display:none;
+  }
+  @media print {
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .top,
+  .fs-floating {
+    display: none !important;
+  }
+
+  .app {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .telebim-title {
+    display: block;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+    margin: 0 0 8px 0;
+    page-break-after: avoid;
+    break-after: avoid;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .table-wrap {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    page-break-before: avoid;
+    break-before: avoid;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    table-layout: fixed;
+    page-break-before: avoid;
+    break-before: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr, td, th {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .team-name {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.05;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .team-place {
+    font-size: 11px;
+  }
+
+  .event-side {
+    font-size: 11px;
+  }
+
+  .score-cell {
+    font-size: 12px;
+  }
+
+  .sum-row td,
+  .place-row td {
+    font-size: 14px;
+  }
+}
+
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="title">
+      <h1>Spartakiada Gmin</h1>
+      <div class="sub">Telebim wyników — drużyny od lewej według miejsca.</div>
+    </div>
+    <div class="actions">
+      <label><input id="onlyApproved" type="checkbox" checked> Tylko zatwierdzone</label>
+      <label><input id="autoRefresh" type="checkbox" checked> Odświeżanie co 2 s</label>
+      <button id="fullBtn">Pełny układ</button>
+      <button id="browserFsBtn">Pełny ekran</button>
+      <button id="printBtn">Drukuj / PDF</button>
+    </div>
+  </div>
+  <div class="telebim-title">IX Spartakiada Gmin Powiatu Częstochowskiego <br>Mykanów 16.05.2026r.</div>
+  <div class="table-wrap">
+    <table id="teleTable"></table>
+  </div>
+</div>
+
+<button id="floatingFsBtn" class="fs-floating"></button>
+
+<script>
+let timer = null;
+
+function escapeHtml(text){
+  return String(text)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function rankClass(rank){
+  if(rank === 1) return "rank-1";
+  if(rank === 2) return "rank-2";
+  if(rank === 3) return "rank-3";
+  return "rank-other";
+}
+
+async function renderTelebim(){
+  const onlyApproved = document.getElementById('onlyApproved').checked ? 1 : 0;
+  const res = await fetch(`/api/state?only_approved=${onlyApproved}`);
+  const data = await res.json();
+  const state = data.state;
+  const ranking = data.ranking;
+  const order = ranking.map(r => r.team);
+  const meta = Object.fromEntries(ranking.map(r => [r.team, r]));
+  const table = document.getElementById('teleTable');
+
+  const hasApprovedEvent = state.events.some(ev => ev.approved===true);
+
+  let html = "<colgroup><col class='sidecol'>";
+  for(const _ of order) html += "<col class='teamcol'>";
+  html += "</colgroup>";
+
+  html += "<thead><tr><th class='side'>Konkurencja / Gmina</th>";
+  for(const team of order){
+   const placeText = hasApprovedEvent ? `Miejsce ${meta[team].rank}` : "";
+
+  html += `<th class="team-col ${rankClass(meta[team].rank)}">
+    <div class="team-box">
+      <div class="team-name">${escapeHtml(team)}</div>
+      <div class="team-place">${placeText}</div>
+    </div>
+  </th>`;
+}
+  html += "</tr></thead><tbody>";
+
+  const only = document.getElementById('onlyApproved').checked;
+  for(const ev of state.events){
+    const visible = only ? ev.approved : true;
+    html += `<tr class="${visible ? "" : "muted"}">`;
+    html += `<td class="${visible ? "event-side" : "event-side muted"}">${escapeHtml(ev.name)}</td>`;
+    for(const team of order){
+  html += `<td class="score-cell">${visible ? ev.scores[team] : "—"}</td>`;
+  }
+    html += "</tr>";
+  }
+
+  html += `<tr class="sum-row"><td class="side">Suma punktów</td>`;
+  for(const team of order){
+    html += `<td class="${rankClass(meta[team].rank)}">${meta[team].total}</td>`;
+  }
+  html += `</tr>`;
+  html += `</tr></tbody>`;
+
+  table.innerHTML = html;
+}
+
+function setupRefresh(){
+  if(timer) clearInterval(timer);
+  if(document.getElementById('autoRefresh').checked){
+    timer = setInterval(renderTelebim, 2000);
+  }
+}
+
+function setFullLayout(on){
+  document.body.classList.toggle('full', on);
+  setTimeout(() => {
+    window.dispatchEvent(new Event('resize'));
+  }, 100);
+}
+
+async function goBrowserFullscreen(){
+  try{
+    const el = document.documentElement;
+    if(!document.fullscreenElement){
+      await el.requestFullscreen();
+    }
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 150);
+  }catch(e){}
+}
+
+document.getElementById('onlyApproved').addEventListener('change', renderTelebim);
+document.getElementById('autoRefresh').addEventListener('change', setupRefresh);
+
+document.getElementById('fullBtn').addEventListener('click', () => {
+  setFullLayout(!document.body.classList.contains('full'));
+});
+
+document.getElementById('browserFsBtn').addEventListener('click', goBrowserFullscreen);
+document.getElementById('floatingFsBtn').addEventListener('click', goBrowserFullscreen);
+
+document.getElementById('printBtn').addEventListener('click', () => {
+  window.print();
+});
+document.addEventListener('fullscreenchange', () => {
+  setTimeout(() => {
+    window.dispatchEvent(new Event('resize'));
+  }, 100);
+});
+
+window.addEventListener('resize', () => {
+  renderTelebim();
+});
+
+const params = new URLSearchParams(location.search);
+if(params.get('mode') === 'full'){
+  setFullLayout(true);
+}
+
+renderTelebim();
+setupRefresh();
+</script>
+</body>
+</html>

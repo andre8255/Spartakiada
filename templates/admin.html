@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin – Spartakiada Gmin</title>
+  <style>
+    :root{--gold:#d4af37;--silver:#c0c0c0;--bronze:#cd7f32}
+    *{box-sizing:border-box}
+    body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:10px;color:#111}
+    .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+    .title h1{margin:0 0 4px 0;font-size:30px}
+    .title .sub{color:#666;font-size:14px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    button,label.btn,a.btn{border:1px solid #ccc;background:white;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none;color:#111;display:inline-block}
+    .card{background:white;border:1px solid #ddd;border-radius:16px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .table-wrap{overflow:hidden;border:1px solid #ddd;border-radius:14px;background:white}
+    table{border-collapse:collapse;width:100%;table-layout:fixed}
+    th,td{border:1px solid #ddd;padding:4px 4px;text-align:center}
+    th{background:#f0f0f0}
+    .sticky{background:inherit}
+    .first-col{width:170px}
+    .team-col{width:95px}
+    .team-head{
+          display:flex;
+          align-items:center;
+        justify-content:center;
+        min-height:42px;
+  padding:4px 2px;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.1;
+  text-align:center;
+  word-break:break-word;
+}
+    .approve-col{width:90px}
+    input[type=number], input[type=text]{border:1px solid #ccc;border-radius:8px;padding:5px 6px;width:100%;font-size:12px}
+    .event-name{width:100%}
+    .score{width:100%;text-align:center}
+    .switch{display:flex;align-items:center;justify-content:center;gap:6px}
+    .badge{padding:4px 7px;border-radius:999px;background:#e5e7eb;font-size:11px;font-weight:700}
+    .badge.ok{background:#111827;color:white}
+    .summary{margin-top:10px}
+    .hidden{display:none}
+    .tabs{display:flex;gap:8px;margin-bottom:10px}
+    .tabs button.active{background:#111827;color:white;border-color:#111827}
+    .rank-1{background:var(--gold);color:#000}
+    .rank-2{background:var(--silver);color:#000}
+    .rank-3{background:var(--bronze);color:#fff}
+    .rank-other{background:#fff;color:#000}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="title">
+      <h1>Spartakiada Gmin</h1>
+      <div class="sub">Panel admina — wpisywanie punktów i zatwierdzanie konkurencji.</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/telebim?mode=full" target="_blank">Otwórz telebim</a>
+      <button id="exportBtn">Eksport JSON</button>
+      <label class="btn">Import JSON <input id="importFile" type="file" accept="application/json" hidden></label>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabEdit" class="active">Wpisywanie</button>
+    <button id="tabSummary">Podsumowanie</button>
+  </div>
+
+  <div class="card" style="margin-bottom:10px;">
+  <div id="teamsEnabledBox"></div>
+  </div>
+
+  <div id="editPanel" class="card">
+    <div class="table-wrap">
+      <table id="adminTable"></table>
+    </div>
+  </div>
+
+  <div id="summaryPanel" class="card hidden summary">
+    <div class="table-wrap">
+      <table id="summaryTable"></table>
+    </div>
+  </div>
+
+<script>
+let state = null;
+let teams = [];
+let ranking = [];
+let currentTab = "edit";
+
+function rankClass(rank){
+  if(rank === 1) return "rank-1";
+  if(rank === 2) return "rank-2";
+  if(rank === 3) return "rank-3";
+  return "rank-other";
+}
+function escapeHtml(text){
+  return String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+async function fetchState(){
+  const res = await fetch('/api/state?only_approved=1');
+  const data = await res.json();
+  state = data.state;
+  teams = data.teams;
+  ranking = data.ranking;
+}
+function renderAdmin(){
+  const table = document.getElementById('adminTable');
+
+    const approvedEvents = state.events.filter(ev => ev.approved);
+
+  const totals = {};
+  for (const team of teams) {
+    totals[team] = approvedEvents.reduce((sum, ev) => sum + (Number(ev.scores[team]) || 0), 0);
+  }
+
+  const sorted = [...teams]
+    .map(team => ({ team, total: totals[team] }))
+    .sort((a, b) => b.total - a.total || a.team.localeCompare(b.team, "pl"));
+
+  const places = {};
+  let lastTotal = null;
+  let lastRank = 0;
+
+  sorted.forEach((item, index) => {
+    if (item.total !== lastTotal) {
+      lastRank = index + 1;
+      lastTotal = item.total;
+    }
+    places[item.team] = lastRank;
+  });
+  let html = "<colgroup><col class='first-col'>";
+  for(const _ of teams) html += "<col class='team-col'>";
+  html += "<col class='approve-col'></colgroup>";
+  html += "<thead><tr><th>Konkurencja</th>";
+  for(const team of teams){
+  html += `<th><div class="team-head">${escapeHtml(team)}</div></th>`;
+}
+  html += "<th>Zatw.</th></tr></thead><tbody>";
+  state.events.forEach((ev, idx) => {
+    html += `<tr>`;
+    html += `<td><input class="event-name" data-name="${idx}" type="text" value="${escapeHtml(ev.name)}"></td>`;
+    for(const team of teams){
+      const enabled = state.teams_enabled?.[team] ?? true;
+html += `<td>
+  <input
+    class="score"
+    data-score="${idx}|${escapeHtml(team)}"
+    type="number"
+    min="0"
+    step="0.01"
+    value="${ev.scores[team]}"
+    ${enabled ? "" : "disabled"}
+    style="${enabled ? "" : "background:#e5e7eb;opacity:.6;cursor:not-allowed;"}"
+  >
+</td>`;
+    }
+    html += `<td><div class="switch"><input data-approved="${idx}" type="checkbox" ${ev.approved ? "checked" : ""}><span class="badge ${ev.approved ? "ok" : ""}">${ev.approved ? "TAK" : "NIE"}</span></div></td>`;
+    html += `</tr>`;
+  });
+  html += `<tr>`;
+  html += `<td><strong>Suma</strong></td>`;
+  for (const team of teams) {
+    html += `<td><strong>${Number(totals[team]).toFixed(2)}</strong></td>`;
+  }
+  html += `<td></td>`;
+  html += `</tr>`;
+
+  html += `<tr>`;
+  html += `<td><strong>Miejsce</strong></td>`;
+  for (const team of teams) {
+    html += `<td><strong>${approvedEvents.length > 0 ? places[team] : ""}</strong></td>`;
+  }
+  html += `<td></td>`;
+  html += `</tr>`;
+  table.innerHTML = html;
+
+  table.querySelectorAll('[data-name]').forEach(el => {
+    el.addEventListener('change', async e => {
+      await fetch('/api/event', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({index:Number(e.target.dataset.name), field:'name', value:e.target.value})
+      });
+      await refresh();
+    });
+  });
+  table.querySelectorAll('[data-score]').forEach(el => {
+    el.addEventListener('change', async e => {
+      const [idx, team] = e.target.dataset.score.split('|');
+      await fetch('/api/score', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({index:Number(idx), team, value:e.target.value})
+      });
+      await refresh();
+    });
+  });
+  table.querySelectorAll('[data-approved]').forEach(el => {
+    el.addEventListener('change', async e => {
+      await fetch('/api/event', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({index:Number(e.target.dataset.approved), field:'approved', value:e.target.checked})
+      });
+      await refresh();
+    });
+  });
+}
+function renderTeamsEnabled(){
+  const box = document.getElementById('teamsEnabledBox');
+  let html = '<div style="display:flex;flex-wrap:wrap;gap:10px;">';
+
+  for(const team of teams){
+    const enabled = state.teams_enabled?.[team] ?? true;
+    html += `
+      <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #ccc;border-radius:10px;background:${enabled ? '#fff' : '#f3f4f6'};">
+        <input type="checkbox" data-team-enabled="${team}" ${enabled ? "checked" : ""}>
+        <span style="font-weight:700;${enabled ? "" : "opacity:.55;"}">${escapeHtml(team)}</span>
+      </label>
+    `;
+  }
+
+  html += '</div>';
+  box.innerHTML = html;
+
+  box.querySelectorAll('[data-team-enabled]').forEach(el => {
+    el.addEventListener('change', async e => {
+      const team = e.target.dataset.teamEnabled;
+      await fetch('/api/team_enabled', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          team,
+          enabled: e.target.checked
+        })
+      });
+      await refresh();
+    });
+  });
+}
+
+function renderSummary(){
+  const table = document.getElementById('summaryTable');
+  let html = "<thead><tr><th>Miejsce</th><th style='text-align:left'>Drużyna</th><th>Suma</th></tr></thead><tbody>";
+  for(const row of ranking){
+    html += `<tr class="${rankClass(row.rank)}"><td><strong>${row.rank}</strong></td><td style="text-align:left"><strong>${escapeHtml(row.team)}</strong></td><td><strong>${row.total}</strong></td></tr>`;
+  }
+  html += "</tbody>";
+  table.innerHTML = html;
+}
+function render(){
+  renderTeamsEnabled();
+  renderAdmin();
+  renderSummary();
+  document.getElementById('editPanel').classList.toggle('hidden', currentTab !== 'edit');
+  document.getElementById('summaryPanel').classList.toggle('hidden', currentTab !== 'summary');
+  document.getElementById('tabEdit').classList.toggle('active', currentTab === 'edit');
+  document.getElementById('tabSummary').classList.toggle('active', currentTab === 'summary');
+}
+async function refresh(){ await fetchState(); render(); }
+document.getElementById('tabEdit').addEventListener('click', ()=>{ currentTab='edit'; render(); });
+document.getElementById('tabSummary').addEventListener('click', ()=>{ currentTab='summary'; render(); });
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'wyniki-telebim.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('importFile').addEventListener('change', async e=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const text = await file.text();
+  try{
+    const parsed = JSON.parse(text);
+    await fetch('/api/import', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(parsed)
+    });
+    await refresh();
+    alert('Dane wczytane.');
+  }catch(err){
+    alert('Błąd importu JSON.');
+  }
+  e.target.value = '';
+});
+refresh();
+
+
+
+
+</script>
+</body>
+</html>
