@@ -5,88 +5,411 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin – Spartakiada Gmin</title>
   <style>
-    :root{--gold:#d4af37;--silver:#c0c0c0;--bronze:#cd7f32}
+    :root{
+      --gold:#d4af37;
+      --silver:#c0c0c0;
+      --bronze:#cd7f32;
+    }
+
     *{box-sizing:border-box}
-    body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:10px;color:#111}
-    .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-    .title h1{margin:0 0 4px 0;font-size:30px}
-    .title .sub{color:#666;font-size:14px}
-    .actions{display:flex;gap:8px;flex-wrap:wrap}
-    button,label.btn,a.btn{border:1px solid #ccc;background:white;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none;color:#111;display:inline-block}
-    .card{background:white;border:1px solid #ddd;border-radius:16px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-    .table-wrap{overflow:hidden;border:1px solid #ddd;border-radius:14px;background:white}
-    table{border-collapse:collapse;width:100%;table-layout:fixed}
-    th,td{border:1px solid #ddd;padding:4px 4px;text-align:center}
-    th{background:#f0f0f0}
-    .sticky{background:inherit}
-    .first-col{width:170px}
-    .team-col{width:95px}
+
+    html, body{
+      width:100%;
+      min-height:100%;
+      margin:0;
+      padding:0;
+    }
+
+    body{
+      font-family:Arial,sans-serif;
+      background:#f5f5f5;
+      color:#111;
+      padding:6px;
+      min-height:100vh;
+    }
+
+    .page{
+      width:100%;
+      min-height:calc(100vh - 12px);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .title h1{
+      margin:0 0 4px 0;
+      font-size:30px;
+    }
+
+    .title .sub{
+      color:#666;
+      font-size:14px;
+    }
+
+    .actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    a.btn,
+    button{
+      border:1px solid #ccc;
+      background:white;
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+      text-decoration:none;
+      color:#111;
+      display:inline-block;
+    }
+
+    .tabs{
+      display:flex;
+      gap:8px;
+    }
+
+    .tabs button.active{
+      background:#111827;
+      color:white;
+      border-color:#111827;
+    }
+
+    .card{
+      background:white;
+      border:1px solid #ddd;
+      border-radius:16px;
+      padding:8px;
+      box-shadow:0 2px 8px rgba(0,0,0,.04);
+      width:100%;
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    .table-wrap{
+      width:100%;
+      overflow:auto;
+      border:1px solid #ddd;
+      border-radius:14px;
+      background:white;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+    }
+
+    th,td{
+      border:1px solid #ddd;
+      padding:4px;
+      text-align:center;
+      vertical-align:middle;
+    }
+
+    th{
+      background:#f0f0f0;
+    }
+
+    .sticky{
+      position:sticky;
+      left:0;
+      background:inherit;
+      z-index:2;
+    }
+
+    thead .sticky{
+      z-index:3;
+    }
+
+    .first-col{
+      width:180px;
+      min-width:180px;
+    }
+
+    .approve-col{
+      width:88px;
+      min-width:88px;
+    }
+
     .team-head{
-          display:flex;
-          align-items:center;
-        justify-content:center;
-        min-height:42px;
-  padding:4px 2px;
-  font-size:12px;
-  font-weight:700;
-  line-height:1.1;
-  text-align:center;
-  word-break:break-word;
-}
-    .approve-col{width:90px}
-    input[type=number], input[type=text]{border:1px solid #ccc;border-radius:8px;padding:5px 6px;width:100%;font-size:12px}
-    .event-name{width:100%}
-    .score{width:100%;text-align:center}
-    .switch{display:flex;align-items:center;justify-content:center;gap:6px}
-    .badge{padding:4px 7px;border-radius:999px;background:#e5e7eb;font-size:11px;font-weight:700}
-    .badge.ok{background:#111827;color:white}
-    .summary{margin-top:10px}
-    .hidden{display:none}
-    .tabs{display:flex;gap:8px;margin-bottom:10px}
-    .tabs button.active{background:#111827;color:white;border-color:#111827}
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:44px;
+      padding:4px 2px;
+      font-size:12px;
+      font-weight:700;
+      line-height:1.1;
+      text-align:center;
+      white-space:normal;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+      text-transform:uppercase;
+    }
+
+    input[type=number],
+    input[type=text]{
+      border:1px solid #ccc;
+      border-radius:8px;
+      padding:5px 6px;
+      width:100%;
+      font-size:12px;
+      background:#fff;
+    }
+
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button{
+      -webkit-appearance:none;
+      margin:0;
+    }
+
+    input[type=number]{
+      appearance:textfield;
+      -moz-appearance:textfield;
+    }
+
+    .score{
+      width:100%;
+      text-align:center;
+    }
+
+    .switch{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      padding:4px 7px;
+      border-radius:999px;
+      background:#e5e7eb;
+      font-size:11px;
+      font-weight:700;
+    }
+
+    .badge.ok{
+      background:#111827;
+      color:white;
+    }
+
+    .summary{
+      width:100%;
+    }
+
+    .footer-row-label{
+      background:#111827;
+      color:#fff;
+      font-weight:900;
+      text-align:left;
+    }
+
+    .footer-row-value{
+      font-weight:900;
+      background:#fafafa;
+    }
+
     .rank-1{background:var(--gold);color:#000}
     .rank-2{background:var(--silver);color:#000}
     .rank-3{background:var(--bronze);color:#fff}
     .rank-other{background:#fff;color:#000}
+
+    .teams-panel-title{
+      font-size:16px;
+      font-weight:800;
+      margin-bottom:10px;
+    }
+
+    .teams-toggles{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+      gap:8px;
+    }
+
+    .team-toggle-item{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border:1px solid #ddd;
+      border-radius:12px;
+      background:#fff;
+      font-weight:700;
+    }
+
+    .team-toggle-item.off{
+      opacity:.55;
+      background:#f3f4f6;
+    }
+
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.35);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+      padding:16px;
+    }
+
+    .modal-backdrop.show{
+      display:flex;
+    }
+
+    .modal{
+      width:min(900px, 100%);
+      max-height:90vh;
+      overflow:auto;
+      background:#fff;
+      border-radius:18px;
+      border:1px solid #ddd;
+      box-shadow:0 10px 30px rgba(0,0,0,.18);
+      padding:16px;
+    }
+
+    .modal-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+
+    .modal-title{
+      font-size:22px;
+      font-weight:900;
+      margin:0;
+    }
+
+    .event-edit-list{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+    }
+
+    .event-edit-row{
+      display:grid;
+      grid-template-columns:120px 1fr 120px;
+      gap:10px;
+      align-items:center;
+    }
+
+    .event-edit-row label{
+      font-weight:700;
+    }
+
+    .modal-actions{
+      display:flex;
+      justify-content:flex-end;
+      gap:8px;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+
+    @media print {
+      body{
+        background:#fff;
+        padding:0;
+      }
+
+      .top,
+      .tabs,
+      #teamsPanel,
+      #editPanel{
+        display:none !important;
+      }
+
+      #summaryPanel{
+        display:block !important;
+        border:none;
+        box-shadow:none;
+        padding:0;
+      }
+
+      .table-wrap{
+        overflow:visible;
+        border:none;
+      }
+
+      table{
+        width:100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="title">
-      <h1>Spartakiada Gmin</h1>
-      <div class="sub">Panel admina — wpisywanie punktów i zatwierdzanie konkurencji.</div>
+  <div class="page">
+    <div class="top">
+      <div class="title">
+        <h1>Spartakiada Gmin</h1>
+        <div class="sub">Panel admina — drużyny, konkurencje, punkty i zatwierdzanie.</div>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="/telebim?mode=full" target="_blank">Otwórz telebim</a>
+        <button id="editEventsBtn">Edytuj konkurencje</button>
+        <button id="printTelebimBtn">Drukuj telebim</button>
+        <button id="printSummaryBtn">Drukuj podsumowanie</button>
+      </div>
     </div>
-    <div class="actions">
-      <a class="btn" href="/telebim?mode=full" target="_blank">Otwórz telebim</a>
-      <button id="exportBtn">Eksport JSON</button>
-      <label class="btn">Import JSON <input id="importFile" type="file" accept="application/json" hidden></label>
+
+    <div id="teamsPanel" class="card">
+      <div class="teams-panel-title">Drużyny biorące udział</div>
+      <div id="teamsToggles" class="teams-toggles"></div>
+    </div>
+
+    <div class="tabs">
+      <button id="tabEdit" class="active">Wpisywanie</button>
+      <button id="tabSummary">Podsumowanie</button>
+    </div>
+
+    <div id="editPanel" class="card">
+      <div class="table-wrap">
+        <table id="adminTable"></table>
+      </div>
+    </div>
+
+    <div id="summaryPanel" class="card hidden summary">
+      <div class="table-wrap">
+        <table id="summaryTable"></table>
+      </div>
     </div>
   </div>
 
-  <div class="tabs">
-    <button id="tabEdit" class="active">Wpisywanie</button>
-    <button id="tabSummary">Podsumowanie</button>
-  </div>
+  <div id="eventsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-top">
+        <h2 class="modal-title">Edytuj konkurencje</h2>
+        <button id="closeEventsModalBtn">Zamknij</button>
+      </div>
 
-  <div class="card" style="margin-bottom:10px;">
-  <div id="teamsEnabledBox"></div>
-  </div>
+      <div id="eventEditList" class="event-edit-list"></div>
 
-  <div id="editPanel" class="card">
-    <div class="table-wrap">
-      <table id="adminTable"></table>
-    </div>
-  </div>
-
-  <div id="summaryPanel" class="card hidden summary">
-    <div class="table-wrap">
-      <table id="summaryTable"></table>
+      <div class="modal-actions">
+        <button id="saveEventsBtn">Zatwierdź</button>
+      </div>
     </div>
   </div>
 
 <script>
 let state = null;
 let teams = [];
+let activeTeams = [];
 let ranking = [];
 let currentTab = "edit";
 
@@ -96,145 +419,168 @@ function rankClass(rank){
   if(rank === 3) return "rank-3";
   return "rank-other";
 }
+
 function escapeHtml(text){
-  return String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  return String(text)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
 }
+
+function formatScore(value){
+  const num = Number(value || 0);
+  if(Number.isInteger(num)){
+    return String(num);
+  }
+  return num.toLocaleString('pl-PL', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+}
+
 async function fetchState(){
   const res = await fetch('/api/state?only_approved=1');
   const data = await res.json();
   state = data.state;
   teams = data.teams;
+  activeTeams = data.active_teams;
   ranking = data.ranking;
 }
-function renderAdmin(){
-  const table = document.getElementById('adminTable');
 
-    const approvedEvents = state.events.filter(ev => ev.approved);
-
-  const totals = {};
-  for (const team of teams) {
-    totals[team] = approvedEvents.reduce((sum, ev) => sum + (Number(ev.scores[team]) || 0), 0);
-  }
-
-  const sorted = [...teams]
-    .map(team => ({ team, total: totals[team] }))
-    .sort((a, b) => b.total - a.total || a.team.localeCompare(b.team, "pl"));
-
-  const places = {};
-  let lastTotal = null;
-  let lastRank = 0;
-
-  sorted.forEach((item, index) => {
-    if (item.total !== lastTotal) {
-      lastRank = index + 1;
-      lastTotal = item.total;
-    }
-    places[item.team] = lastRank;
-  });
-  let html = "<colgroup><col class='first-col'>";
-  for(const _ of teams) html += "<col class='team-col'>";
-  html += "<col class='approve-col'></colgroup>";
-  html += "<thead><tr><th>Konkurencja</th>";
-  for(const team of teams){
-  html += `<th><div class="team-head">${escapeHtml(team)}</div></th>`;
+function rankingMap(){
+  return Object.fromEntries(ranking.map(r => [r.team, r]));
 }
-  html += "<th>Zatw.</th></tr></thead><tbody>";
-  state.events.forEach((ev, idx) => {
-    html += `<tr>`;
-    html += `<td><input class="event-name" data-name="${idx}" type="text" value="${escapeHtml(ev.name)}"></td>`;
-    for(const team of teams){
-      const enabled = state.teams_enabled?.[team] ?? true;
-html += `<td>
-  <input
-    class="score"
-    data-score="${idx}|${escapeHtml(team)}"
-    type="number"
-    min="0"
-    step="0.01"
-    value="${ev.scores[team]}"
-    ${enabled ? "" : "disabled"}
-    style="${enabled ? "" : "background:#e5e7eb;opacity:.6;cursor:not-allowed;"}"
-  >
-</td>`;
-    }
-    html += `<td><div class="switch"><input data-approved="${idx}" type="checkbox" ${ev.approved ? "checked" : ""}><span class="badge ${ev.approved ? "ok" : ""}">${ev.approved ? "TAK" : "NIE"}</span></div></td>`;
-    html += `</tr>`;
-  });
-  html += `<tr>`;
-  html += `<td><strong>Suma</strong></td>`;
-  for (const team of teams) {
-    html += `<td><strong>${Number(totals[team]).toFixed(2)}</strong></td>`;
-  }
-  html += `<td></td>`;
-  html += `</tr>`;
 
-  html += `<tr>`;
-  html += `<td><strong>Miejsce</strong></td>`;
-  for (const team of teams) {
-    html += `<td><strong>${approvedEvents.length > 0 ? places[team] : ""}</strong></td>`;
-  }
-  html += `<td></td>`;
-  html += `</tr>`;
-  table.innerHTML = html;
+function renderTeamsPanel(){
+  const box = document.getElementById('teamsToggles');
 
-  table.querySelectorAll('[data-name]').forEach(el => {
-    el.addEventListener('change', async e => {
-      await fetch('/api/event', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({index:Number(e.target.dataset.name), field:'name', value:e.target.value})
-      });
-      await refresh();
-    });
-  });
-  table.querySelectorAll('[data-score]').forEach(el => {
-    el.addEventListener('change', async e => {
-      const [idx, team] = e.target.dataset.score.split('|');
-      await fetch('/api/score', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({index:Number(idx), team, value:e.target.value})
-      });
-      await refresh();
-    });
-  });
-  table.querySelectorAll('[data-approved]').forEach(el => {
-    el.addEventListener('change', async e => {
-      await fetch('/api/event', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({index:Number(e.target.dataset.approved), field:'approved', value:e.target.checked})
-      });
-      await refresh();
-    });
-  });
-}
-function renderTeamsEnabled(){
-  const box = document.getElementById('teamsEnabledBox');
-  let html = '<div style="display:flex;flex-wrap:wrap;gap:10px;">';
-
+  let html = '';
   for(const team of teams){
-    const enabled = state.teams_enabled?.[team] ?? true;
+    const enabled = state.team_enabled?.[team] !== false;
+
     html += `
-      <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #ccc;border-radius:10px;background:${enabled ? '#fff' : '#f3f4f6'};">
-        <input type="checkbox" data-team-enabled="${team}" ${enabled ? "checked" : ""}>
-        <span style="font-weight:700;${enabled ? "" : "opacity:.55;"}">${escapeHtml(team)}</span>
+      <label class="team-toggle-item ${enabled ? "" : "off"}">
+        <input type="checkbox" data-team-enabled="${escapeHtml(team)}" ${enabled ? "checked" : ""}>
+        <span>${escapeHtml(team)}</span>
       </label>
     `;
   }
 
-  html += '</div>';
   box.innerHTML = html;
 
   box.querySelectorAll('[data-team-enabled]').forEach(el => {
     el.addEventListener('change', async e => {
       const team = e.target.dataset.teamEnabled;
-      await fetch('/api/team_enabled', {
+
+      await fetch('/api/team', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({
+        body:JSON.stringify({
           team,
-          enabled: e.target.checked
+          enabled:e.target.checked
+        })
+      });
+
+      await refresh();
+    });
+  });
+}
+
+function renderAdmin(){
+  const table = document.getElementById('adminTable');
+  const rankMap = rankingMap();
+  const visibleTeams = teams.filter(team => state.team_enabled?.[team] !== false);
+  const visibleEvents = state.events.filter(ev => ev.enabled !== false);
+  const teamColPercent = `calc((100% - 180px - 88px) / ${Math.max(visibleTeams.length, 1)})`;
+
+  let html = "<colgroup>";
+  html += `<col class="first-col">`;
+  for(const _ of visibleTeams) html += `<col style="width:${teamColPercent}">`;
+  html += `<col class="approve-col">`;
+  html += "</colgroup>";
+
+  html += "<thead><tr>";
+  html += "<th class='sticky'>Konkurencja</th>";
+
+  for(const team of visibleTeams){
+    html += `<th><div class="team-head">${escapeHtml(team)}</div></th>`;
+  }
+
+  html += "<th>Zatw.</th>";
+  html += "</tr></thead><tbody>";
+
+  visibleEvents.forEach(ev => {
+    const realIndex = state.events.indexOf(ev);
+
+    html += "<tr>";
+    html += `<td class="sticky">${escapeHtml(ev.name)}</td>`;
+
+    for(const team of visibleTeams){
+      html += `<td>
+        <input class="score" data-score="${realIndex}|${escapeHtml(team)}" type="number" min="0" step="any" inputmode="decimal" value="${ev.scores[team]}">
+      </td>`;
+    }
+
+    html += `<td>
+      <div class="switch">
+        <input data-approved="${realIndex}" type="checkbox" ${ev.approved ? "checked" : ""}>
+        <span class="badge ${ev.approved ? "ok" : ""}">${ev.approved ? "TAK" : "NIE"}</span>
+      </div>
+    </td>`;
+
+    html += "</tr>";
+  });
+
+  html += `<tr>`;
+  html += `<td class="sticky footer-row-label">Suma punktów</td>`;
+  for(const team of visibleTeams){
+    const row = rankMap[team];
+    html += `<td class="footer-row-value ${rankClass(row.rank)}">${formatScore(row.total)}</td>`;
+  }
+  html += `<td class="footer-row-value">—</td>`;
+  html += `</tr>`;
+
+  html += `<tr>`;
+  html += `<td class="sticky footer-row-label">Miejsce</td>`;
+  for(const team of visibleTeams){
+    const row = rankMap[team];
+    html += `<td class="footer-row-value ${rankClass(row.rank)}">${row.rank}</td>`;
+  }
+  html += `<td class="footer-row-value">—</td>`;
+  html += `</tr>`;
+
+  html += "</tbody>";
+  table.innerHTML = html;
+
+  table.querySelectorAll('[data-score]').forEach(el => {
+    el.addEventListener('change', async e => {
+      const [idx, team] = e.target.dataset.score.split('|');
+
+      await fetch('/api/score', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          index:Number(idx),
+          team,
+          value:e.target.value
+        })
+      });
+
+      await refresh();
+    });
+  });
+
+  table.querySelectorAll('[data-approved]').forEach(el => {
+    el.addEventListener('change', async e => {
+      await fetch('/api/event', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          index:Number(e.target.dataset.approved),
+          field:'approved',
+          value:e.target.checked
         })
       });
       await refresh();
@@ -244,58 +590,135 @@ function renderTeamsEnabled(){
 
 function renderSummary(){
   const table = document.getElementById('summaryTable');
-  let html = "<thead><tr><th>Miejsce</th><th style='text-align:left'>Drużyna</th><th>Suma</th></tr></thead><tbody>";
+
+  let html = "<thead><tr>";
+  html += "<th>Miejsce</th>";
+  html += "<th style='text-align:left'>Drużyna</th>";
+  html += "<th>Suma</th>";
+  html += "</tr></thead><tbody>";
+
   for(const row of ranking){
-    html += `<tr class="${rankClass(row.rank)}"><td><strong>${row.rank}</strong></td><td style="text-align:left"><strong>${escapeHtml(row.team)}</strong></td><td><strong>${row.total}</strong></td></tr>`;
+    html += `<tr class="${rankClass(row.rank)}">
+      <td><strong>${row.rank}</strong></td>
+      <td style="text-align:left"><strong>${escapeHtml(row.team)}</strong></td>
+      <td><strong>${formatScore(row.total)}</strong></td>
+    </tr>`;
   }
+
   html += "</tbody>";
   table.innerHTML = html;
 }
+
+function openEventsModal(){
+  const list = document.getElementById('eventEditList');
+  let html = '';
+
+  state.events.forEach((ev, idx) => {
+    html += `
+      <div class="event-edit-row">
+        <label>Konkurencja ${idx + 1}</label>
+        <input type="text" data-event-edit-name="${idx}" value="${escapeHtml(ev.name)}">
+        <label class="switch">
+          <input type="checkbox" data-event-edit-enabled="${idx}" ${ev.enabled !== false ? "checked" : ""}>
+          <span class="badge ${ev.enabled !== false ? "ok" : ""}">${ev.enabled !== false ? "AKTYWNA" : "USUNIĘTA"}</span>
+        </label>
+      </div>
+    `;
+  });
+
+  list.innerHTML = html;
+  document.getElementById('eventsModal').classList.add('show');
+}
+
+function closeEventsModal(){
+  document.getElementById('eventsModal').classList.remove('show');
+}
+
+async function saveEventsModal(){
+  const nameInputs = document.querySelectorAll('[data-event-edit-name]');
+  const enabledInputs = document.querySelectorAll('[data-event-edit-enabled]');
+
+  for(const input of nameInputs){
+    await fetch('/api/event', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        index:Number(input.dataset.eventEditName),
+        field:'name',
+        value:input.value
+      })
+    });
+  }
+
+  for(const input of enabledInputs){
+    await fetch('/api/event', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        index:Number(input.dataset.eventEditEnabled),
+        field:'enabled',
+        value:input.checked
+      })
+    });
+  }
+
+  closeEventsModal();
+  await refresh();
+}
+
 function render(){
-  renderTeamsEnabled();
+  renderTeamsPanel();
   renderAdmin();
   renderSummary();
+
   document.getElementById('editPanel').classList.toggle('hidden', currentTab !== 'edit');
   document.getElementById('summaryPanel').classList.toggle('hidden', currentTab !== 'summary');
+
   document.getElementById('tabEdit').classList.toggle('active', currentTab === 'edit');
   document.getElementById('tabSummary').classList.toggle('active', currentTab === 'summary');
 }
-async function refresh(){ await fetchState(); render(); }
-document.getElementById('tabEdit').addEventListener('click', ()=>{ currentTab='edit'; render(); });
-document.getElementById('tabSummary').addEventListener('click', ()=>{ currentTab='summary'; render(); });
 
-document.getElementById('exportBtn').addEventListener('click', ()=>{
-  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'wyniki-telebim.json';
-  a.click();
-  URL.revokeObjectURL(url);
+async function refresh(){
+  await fetchState();
+  render();
+}
+
+function printSummary(){
+  currentTab = 'summary';
+  render();
+  setTimeout(() => window.print(), 150);
+}
+
+function printTelebim(){
+  const w = window.open('/telebim?mode=full&print=1', '_blank');
+  if(!w) return;
+  w.focus();
+}
+
+document.getElementById('tabEdit').addEventListener('click', () => {
+  currentTab = 'edit';
+  render();
 });
-document.getElementById('importFile').addEventListener('change', async e=>{
-  const file = e.target.files && e.target.files[0];
-  if(!file) return;
-  const text = await file.text();
-  try{
-    const parsed = JSON.parse(text);
-    await fetch('/api/import', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(parsed)
-    });
-    await refresh();
-    alert('Dane wczytane.');
-  }catch(err){
-    alert('Błąd importu JSON.');
+
+document.getElementById('tabSummary').addEventListener('click', () => {
+  currentTab = 'summary';
+  render();
+});
+
+document.getElementById('printSummaryBtn').addEventListener('click', printSummary);
+document.getElementById('printTelebimBtn').addEventListener('click', printTelebim);
+
+document.getElementById('editEventsBtn').addEventListener('click', openEventsModal);
+document.getElementById('closeEventsModalBtn').addEventListener('click', closeEventsModal);
+document.getElementById('saveEventsBtn').addEventListener('click', saveEventsModal);
+
+document.getElementById('eventsModal').addEventListener('click', (e) => {
+  if(e.target.id === 'eventsModal'){
+    closeEventsModal();
   }
-  e.target.value = '';
 });
+
 refresh();
-
-
-
-
 </script>
 </body>
 </html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Telefon – Spartakiada Gmin</title>
+  <style>
+    :root{
+      --gold:#d4af37;
+      --silver:#c0c0c0;
+      --bronze:#cd7f32;
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --line:#d1d5db;
+      --text:#111827;
+      --muted:#6b7280;
+      --event1:#f8e7a1;
+      --event2:#ececec;
+      --event3:#e7bf9d;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Arial,sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+    }
+
+    .app{
+      width:100%;
+      max-width:760px;
+      margin:0 auto;
+      padding:10px;
+    }
+
+    .top{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:10px;
+    }
+
+    .title{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+      text-align:center;
+    }
+
+    .title h1{
+      margin:0;
+      font-size:20px;
+      line-height:1.15;
+      text-transform:uppercase;
+    }
+
+    .title p{
+      margin:6px 0 0 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px 12px;
+      font-size:13px;
+    }
+
+    .summary{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:8px;
+      margin-bottom:10px;
+    }
+
+    .summary-box{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+      text-align:center;
+    }
+
+    .summary-box .label{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:4px;
+      text-transform:uppercase;
+    }
+
+    .summary-box .value{
+      font-size:18px;
+      font-weight:800;
+    }
+
+    .teams{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .team-card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 1px 3px rgba(0,0,0,.05);
+    }
+
+    .team-header{
+      padding:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+
+    .team-meta{
+      min-width:0;
+    }
+
+    .team-name{
+      font-size:18px;
+      font-weight:900;
+      line-height:1.05;
+      text-transform:uppercase;
+      word-break:break-word;
+    }
+
+    .team-place{
+      margin-top:6px;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .team-total{
+      text-align:right;
+      min-width:90px;
+    }
+
+    .team-total .label{
+      font-size:11px;
+      text-transform:uppercase;
+      opacity:.8;
+    }
+
+    .team-total .value{
+      margin-top:4px;
+      font-size:22px;
+      font-weight:900;
+    }
+
+    .rank-1{background:var(--gold); color:#000;}
+    .rank-2{background:var(--silver); color:#000;}
+    .rank-3{background:var(--bronze); color:#fff;}
+    .rank-other{background:#fff; color:#000;}
+
+    .events{
+      border-top:1px solid var(--line);
+      background:#fff;
+    }
+
+    .event-row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border-top:1px solid #ececec;
+    }
+
+    .event-row:first-child{
+      border-top:none;
+    }
+
+    .event-name{
+      font-size:14px;
+      font-weight:700;
+      line-height:1.2;
+    }
+
+    .event-score{
+      min-width:54px;
+      text-align:center;
+      padding:6px 8px;
+      border-radius:10px;
+      font-size:16px;
+      font-weight:900;
+      background:#fff;
+      border:1px solid #e5e7eb;
+    }
+
+    .event-rank-1{
+      background:var(--event1);
+      color:#000;
+    }
+
+    .event-rank-2{
+      background:var(--event2);
+      color:#000;
+    }
+
+    .event-rank-3{
+      background:var(--event3);
+      color:#000;
+    }
+
+    .event-muted{
+      opacity:.55;
+    }
+
+    .footer-note{
+      margin-top:12px;
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    @media (min-width: 761px){
+      .app{
+        max-width:900px;
+      }
+
+      .teams{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="title">
+        <h1>IX Spartakiada Gmin Powiatu Częstochowskiego<br>Mykanów 16.05.2026r.</h1>
+        <p>Widok mobilny wyników</p>
+      </div>
+
+      <div class="controls">
+        <label><input id="onlyApproved" type="checkbox" checked> Tylko zatwierdzone</label>
+        <label><input id="autoRefresh" type="checkbox" checked> Odświeżanie co 2 s</label>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="summary-box">
+        <div class="label">Drużyn</div>
+        <div class="value" id="summaryTeams">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Konkurencji</div>
+        <div class="value" id="summaryEvents">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Zatwierdzone</div>
+        <div class="value" id="summaryApproved">0</div>
+      </div>
+    </div>
+
+    <div id="teams" class="teams"></div>
+
+    <div class="footer-note">Widok telefoniczny synchronizowany na żywo</div>
+  </div>
+
+<script>
+let timer = null;
+
+function escapeHtml(text){
+  return String(text)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function formatScore(value){
+  const num = Number(value || 0);
+  if(Number.isInteger(num)) return String(num);
+  return num.toLocaleString('pl-PL', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+}
+
+function rankClass(rank){
+  if(rank === 1) return "rank-1";
+  if(rank === 2) return "rank-2";
+  if(rank === 3) return "rank-3";
+  return "rank-other";
+}
+
+function getEventRanks(eventScores, order, visible){
+  if(!visible) return {};
+
+  const arr = order.map(team => ({
+    team,
+    score: Number(eventScores[team] || 0)
+  }));
+
+  arr.sort((a,b) => b.score - a.score || a.team.localeCompare(b.team, "pl"));
+
+  const result = {};
+  let lastScore = null;
+  let lastRank = 0;
+
+  arr.forEach((item, index) => {
+    if(item.score !== lastScore){
+      lastRank = index + 1;
+      lastScore = item.score;
+    }
+    result[item.team] = lastRank;
+  });
+
+  return result;
+}
+
+async function renderTelefon(){
+  const onlyApproved = document.getElementById('onlyApproved').checked ? 1 : 0;
+  const res = await fetch(`/api/state?only_approved=${onlyApproved}`);
+  if(!res.ok){
+    document.getElementById('teams').innerHTML = '<div class="team-card"><div class="team-header"><div class="team-name">Błąd wczytywania danych</div></div></div>';
+    return;
+  }
+
+  const data = await res.json();
+
+  const state = data.state || {};
+  const ranking = data.ranking || [];
+  const order = ranking.map(r => r.team);
+  const meta = Object.fromEntries(ranking.map(r => [r.team, r]));
+
+  const allVisibleEvents = (state.events || []).filter(ev => ev.enabled !== false);
+  const approvedEvents = allVisibleEvents.filter(ev => ev.approved);
+  const showOnlyApproved = document.getElementById('onlyApproved').checked;
+  const eventsToDisplay = showOnlyApproved ? approvedEvents : allVisibleEvents;
+
+  document.getElementById('summaryTeams').textContent = String(order.length);
+  document.getElementById('summaryEvents').textContent = String(allVisibleEvents.length);
+  document.getElementById('summaryApproved').textContent = String(approvedEvents.length);
+
+  const teamsBox = document.getElementById('teams');
+  let html = "";
+
+  for(const team of order){
+    const teamInfo = meta[team];
+    if(!teamInfo) continue;
+
+    html += `<section class="team-card">`;
+    html += `<div class="team-header ${rankClass(teamInfo.rank)}">`;
+    html += `<div class="team-meta">`;
+    html += `<div class="team-name">${escapeHtml(team)}</div>`;
+    html += `<div class="team-place">Miejsce ${teamInfo.rank}</div>`;
+    html += `</div>`;
+    html += `<div class="team-total">`;
+    html += `<div class="label">Suma</div>`;
+    html += `<div class="value">${formatScore(teamInfo.total)}</div>`;
+    html += `</div>`;
+    html += `</div>`;
+
+    html += `<div class="events">`;
+    for(const ev of eventsToDisplay){
+      const visible = showOnlyApproved ? ev.approved : true;
+      const eventRanks = getEventRanks(ev.scores || {}, order, visible);
+
+      let extraClass = "";
+      if(visible){
+        if(eventRanks[team] === 1) extraClass = " event-rank-1";
+        else if(eventRanks[team] === 2) extraClass = " event-rank-2";
+        else if(eventRanks[team] === 3) extraClass = " event-rank-3";
+      }
+
+      html += `<div class="event-row ${visible ? "" : "event-muted"}">`;
+      html += `<div class="event-name">${escapeHtml(ev.name || "")}</div>`;
+      html += `<div class="event-score${extraClass}">${visible ? formatScore((ev.scores || {})[team]) : "—"}</div>`;
+      html += `</div>`;
+    }
+    html += `</div>`;
+    html += `</section>`;
+  }
+
+  if(!html){
+    html = '<div class="team-card"><div class="team-header"><div class="team-name">Brak danych do wyświetlenia</div></div></div>';
+  }
+
+  teamsBox.innerHTML = html;
+}
+
+function setupRefresh(){
+  if(timer) clearInterval(timer);
+  if(document.getElementById('autoRefresh').checked){
+    timer = setInterval(renderTelefon, 2000);
+  }
+}
+
+document.getElementById('onlyApproved').addEventListener('change', renderTelefon);
+document.getElementById('autoRefresh').addEventListener('change', setupRefresh);
+
+renderTelefon();
+setupRefresh();
+</script>
+</body>
+</html>

@@ -5,13 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spartakiada Gmin</title>
   <style>
-    body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:32px;color:#111}
-    .wrap{max-width:900px;margin:0 auto}
-    .card{background:white;border:1px solid #ddd;border-radius:20px;padding:24px}
-    a{display:inline-block;margin-right:12px;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700}
-    .primary{background:#111827;color:white}
-    .secondary{background:white;color:#111;border:1px solid #ccc}
-    code{background:#f1f1f1;padding:2px 6px;border-radius:6px}
+    body{
+      font-family:Arial,sans-serif;
+      background:#f5f5f5;
+      margin:0;
+      padding:32px;
+      color:#111;
+    }
+    .wrap{
+      max-width:900px;
+      margin:0 auto;
+    }
+    .card{
+      background:white;
+      border:1px solid #ddd;
+      border-radius:20px;
+      padding:24px;
+    }
+    a{
+      display:inline-block;
+      margin-right:12px;
+      padding:12px 18px;
+      border-radius:12px;
+      text-decoration:none;
+      font-weight:700;
+    }
+    .primary{
+      background:#111827;
+      color:white;
+    }
+    .secondary{
+      background:white;
+      color:#111;
+      border:1px solid #ccc;
+    }
+    code{
+      background:#f1f1f1;
+      padding:2px 6px;
+      border-radius:6px;
+    }
   </style>
 </head>
 <body>
@@ -19,10 +51,12 @@
     <div class="card">
       <h1>Spartakiada Gmin</h1>
       <p>Wyniki zawodów z synchronizacją między urządzeniami w tej samej sieci.</p>
+
       <p>
         <a class="primary" href="/admin">Admin</a>
-        <a class="secondary" href="/telebim">Telebim</a>
+        <a class="secondary" href="/telebim?mode=full">Telebim</a>
       </p>
+
       <p>Na drugim urządzeniu w tej samej sieci otwórz:</p>
       <p><code>http://IP_KOMPUTERA:8000/telebim?mode=full</code></p>
     </div>
